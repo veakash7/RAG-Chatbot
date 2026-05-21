@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG GPT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-[#0e0e11] text-zinc-100 h-screen overflow-hidden antialiased">
+
+<div class="flex h-full w-full relative">
+    
+    <aside id="sidebar" class="w-[68px] hover:w-[260px] bg-[#17171c] border-r border-zinc-800/80 flex flex-col justify-between p-3 transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group z-20 shrink-0">
+        <div class="flex flex-col w-full">
+            <button onclick="createNewChat()" class="w-full flex items-center justify-start gap-3 rounded-full border border-zinc-800 bg-zinc-900/40 p-2.5 text-zinc-300 hover:bg-zinc-800/50 hover:text-white transition-all duration-200 group-hover:px-4">
+                <i class="fa-solid fa-plus text-lg shrink-0"></i>
+                <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-sm font-medium delay-75 pointer-events-none whitespace-nowrap">New chat</span>
+            </button>
+            
+            <div class="mt-6 w-full hidden group-hover:block transition-all duration-200">
+                <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider px-2 mb-2">Recent</p>
+                <div id="historyContainer" class="flex flex-col gap-1 overflow-y-auto max-h-[65vh] no-scrollbar">
+                    </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 border-t border-zinc-850 pt-3 px-1 mt-auto w-full overflow-hidden">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-violet-500 to-amber-500 flex items-center justify-center font-bold text-xs text-white shrink-0 shadow-md">
+                A
+            </div>
+            <div class="flex flex-col opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap">
+                <span class="text-xs font-semibold text-zinc-200">Akash</span>
+                <span class="text-[10px] text-zinc-500 font-mono">Akash</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-grow flex flex-col h-full bg-[#0e0e11] relative overflow-hidden">
+        
+        <div id="chatContainer" class="flex-grow overflow-y-auto px-4 pt-8 pb-36 space-y-6 flex flex-col items-center no-scrollbar">
+            <div class="w-full max-w-3xl flex gap-4 p-4 rounded-2xl bg-zinc-900/20 border border-zinc-900/50 backdrop-blur-sm animate-fade-in">
+                <div class="w-6 h-6 rounded-full bg-zinc-800 flex items-center justify-center text-xs shrink-0 text-zinc-400">⚡</div>
+                <div class="text-zinc-300 text-sm leading-relaxed">
+                    <h1>IS THIS WORKING ? </h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-[#0e0e11] via-[#0e0e11]/90 to-transparent pt-12 z-10 flex justify-center">
+            <div class="w-full max-w-3xl flex flex-col bg-zinc-900/60 border border-zinc-800/80 backdrop-blur-md rounded-2xl p-2 shadow-2xl transition-all duration-200 focus-within:border-zinc-700/80">
+                <div class="flex items-end gap-2 w-full">
+                    <button onclick="document.getElementById('fileUpload').click()" class="p-2.5 rounded-xl text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/40 transition-all duration-150 shrink-0 mb-0.5" title="Attach assets">
+                        <i class="fa-solid fa-paperclip text-lg"></i>
+                    </button>
+                    
+                    <textarea id="userInput" rows="1" oninput="adjustInputHeight(this)" placeholder="Message local AI instance or paste URL links..." class="flex-grow bg-transparent text-zinc-100 placeholder-zinc-500 border-0 outline-none resize-none py-2 px-1 text-base max-h-44 focus:ring-0" style="scrollbar-width: none;"></textarea>
+                    
+                    <button id="sendBtn" onclick="submitMessage()" class="p-2.5 rounded-xl bg-zinc-800 text-zinc-600 cursor-not-allowed transition-all duration-200 shrink-0 mb-0.5 flex items-center justify-center w-[40px] h-[40px]" disabled>
+                        <i class="fa-solid fa-arrow-up text-md"></i>
+                    </button>
+                </div>
+                <div id="statusIndicator" class="hidden text-[10px] font-mono text-zinc-500 px-3 pb-1 pt-2 border-t border-zinc-800/40 mt-2"></div>
+            </div>
+            <input type="file" id="fileUpload" class="hidden" onchange="processFileUpload(this)">
+        </div>
+    </main>
+</div>
+
+<script>
+    const inputElement = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const chatContainer = document.getElementById('chatContainer');
+    const historyContainer = document.getElementById('historyContainer');
+    const statusIndicator = document.getElementById('statusIndicator');
+
+    // Monitor input activity to dynamic shift send button style parameters
+    inputElement.addEventListener('input', () => {
+        const query = inputElement.value.trim();
+        if (query.length > 0) {
+            sendBtn.removeAttribute('disabled');
+            sendBtn.className = "p-2.5 rounded-xl bg-zinc-100 text-zinc-950 cursor-pointer transition-all duration-200 shrink-0 mb-0.5 flex items-center justify-center w-[40px] h-[40px] hover:scale-105 shadow-md shadow-white/5";
+        } else {
+            sendBtn.setAttribute('disabled', 'true');
+            sendBtn.className = "p-2.5 rounded-xl bg-zinc-800 text-zinc-600 cursor-not-allowed transition-all duration-200 shrink-0 mb-0.5 flex items-center justify-center w-[40px] h-[40px]";
+        }
+    });
+
+    function adjustInputHeight(element) {
+        element.style.height = 'auto';
+        element.style.height = element.scrollHeight + 'px';
+    }
+
+    async function submitMessage() {
+        const prompt = inputElement.value.trim();
+        if (!prompt) return;
+
+        // Reset text element frame mechanics
+        inputElement.value = '';
+        inputElement.style.height = 'auto';
+        sendBtn.setAttribute('disabled', 'true');
+        sendBtn.className = "p-2.5 rounded-xl bg-zinc-800 text-zinc-600 cursor-not-allowed transition-all duration-200 shrink-0 mb-0.5 flex items-center justify-center w-[40px] h-[40px]";
+
+        // Auto-add dynamic chat log reference directly into the sidebar history list
+        if (chatContainer.children.length === 1) {
+            historyContainer.innerHTML += `
+                <div class="flex items-center gap-3 p-2 rounded-xl text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/30 text-sm font-medium transition-all duration-150 cursor-pointer truncate">
+                    <i class="fa-regular fa-message text-xs shrink-0"></i>
+                    <span class="truncate">${prompt}</span>
+                </div>`;
+        }
+
+        // Render User Message UI Bubble
+        chatContainer.innerHTML += `
+            <div class="w-full max-w-3xl flex justify-end animate-fade-in">
+                <div class="bg-zinc-800/60 border border-zinc-700/30 text-zinc-100 rounded-2xl px-4 py-2.5 text-sm max-w-[80%] leading-relaxed shadow-sm">
+                    ${prompt}
+                </div>
+            </div>`;
+        
+        const assistantResponseTokenId = 'chunk-' + Date.now();
+        // Render Assistant Placeholder Frame Bubble
+        chatContainer.innerHTML += `
+            <div class="w-full max-w-3xl flex gap-4 animate-fade-in">
+                <div class="w-6 h-6 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-xs shrink-0 text-zinc-500 font-mono">AI</div>
+                <div class="text-zinc-200 text-sm leading-relaxed pt-0.5 space-y-2" id="${assistantResponseTokenId}">
+                    <span class="text-zinc-500 animate-pulse font-mono">thinking...</span>
+                </div>
+            </div>`;
+            
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+
+        // Route call directly across Flask's streaming API layout
+        const response = await fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: prompt })
+        });
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        const targetTextContainer = document.getElementById(assistantResponseTokenId);
+        targetTextContainer.innerText = ''; // Purge thinking text line
+
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            targetTextContainer.innerText += decoder.decode(value);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+    }
+
+    async function processFileUpload(input) {
+        if (!input.files.length) return;
+        showStatus("Vectorizing asset structure into memory matrices...");
+
+        const formData = new FormData();
+        formData.append('file', input.files[0]);
+
+        const res = await fetch('/upload-doc', { method: 'POST', body: formData });
+        const data = await res.json();
+        showStatus(`Indexed successfully: ${data.message}`);
+    }
+
+    function showStatus(text) {
+        statusIndicator.classList.remove('hidden');
+        statusIndicator.innerText = `⏳ ${text}`;
+        setTimeout(() => { statusIndicator.classList.add('hidden'); }, 4000);
+    }
+
+    function createNewChat() {
+        chatContainer.innerHTML = `
+            <div class="w-full max-w-3xl flex gap-4 p-4 rounded-2xl bg-zinc-900/20 border border-zinc-900/50 backdrop-blur-sm animate-fade-in">
+                <div class="w-6 h-6 rounded-full bg-zinc-800 flex items-center justify-center text-xs shrink-0 text-zinc-400">⚡</div>
+                <div class="text-zinc-300 text-sm leading-relaxed">
+                    Fresh interaction pipeline initialized. Submit raw data or questions.
+                </div>
+            </div>`;
+    }
+</script>
+</body>
+</html>

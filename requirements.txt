@@ -1,0 +1,22 @@
+# Core Framework for LLM Orchestration
+langchain==0.3.0
+langchain-community==0.3.0
+
+# Vector Database and Client Setup
+langchain-chroma==0.1.4
+chromadb==0.5.3   # ✅ fixed conflict
+
+# CPU-Optimized Embedding Processing
+sentence-transformers==3.0.1
+huggingface-hub==0.24.6
+
+# Frontend Interface Layer
+streamlit==1.38.0
+
+# Document Parsing Utilities
+unstructured==0.16.24
+pypdf==4.3.1
+
+# Core numerical + scientific stack
+numpy==1.26.4
+scipy==1.13.1

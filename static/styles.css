@@ -1,0 +1,78 @@
+body {
+    background-color: #131314 !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 🔥 ELASTIC INTERACTIVE HOVER SIDEBAR CONFIGURATION */
+.sidebar {
+    width: 65px;
+    background-color: #1e1f20;
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    overflow: hidden;
+}
+.sidebar:hover {
+    width: 280px;
+}
+.sidebar-text {
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+}
+.sidebar:hover .sidebar-text {
+    opacity: 1;
+}
+
+/* FLOATING INPUT INJECTOR AREA */
+.bg-capsule {
+    background-color: #222226;
+}
+.max-w-4xl { max-width: 850px; }
+.max-w-75 { max-width: 75%; }
+
+.user-bubble {
+    background-color: #2b2a33;
+    color: #f4f4f5;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px !important;
+}
+.system-bubble {
+    background-color: #1e1f20;
+    color: #e3e3e3;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px !important;
+}
+
+/* COMPONENT DECORATORS */
+.icon-btn {
+    color: #9aa0a6;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+.icon-btn:hover {
+    background-color: #35363a;
+    color: #fff;
+}
+.send-btn {
+    background-color: #c4eed0;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    transition: opacity 0.2s;
+}
+.send-btn:hover { opacity: 0.85; }
+
+/* ANIMATION FRAMES */
+.fade-in {
+    animation: fadeInFrame 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes fadeInFrame {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.border-dashed { border-style: dashed !important; }
+.bg-hover:hover { background-color: #2a2b2d; cursor: pointer; }

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+.venv/
+.env/
+
+chroma_db/
+
+data/
+
+.DS_Store
+Thumbs.db
