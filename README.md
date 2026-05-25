@@ -110,16 +110,3 @@ python app.py
 - Docker Deployment
 - Kubernetes Deployment
 
----
-
-# Interview Concepts Demonstrated
-
-- RAG pipelines
-- Embeddings
-- Vector databases
-- Semantic search
-- Local LLM inference
-- Prompt engineering
-- Streaming responses
-- Query routing
-- Retrieval filtering
